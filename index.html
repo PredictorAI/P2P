@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P Arbitrage Finder | Best Crypto Exchange Rates</title>
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --dark: #2d3436;
+            --light: rgba(255, 255, 255, 0.9);
+            --success: #00b894;
+            --danger: #d63031;
+        }
+        
+        /* Background Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: white;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.15;
+        }
+        
+        .shape-1 {
+            background: #6a11cb;
+            width: 500px;
+            height: 500px;
+            top: -100px;
+            left: -100px;
+        }
+        
+        .shape-2 {
+            background: #2575fc;
+            width: 700px;
+            height: 700px;
+            bottom: -200px;
+            right: -100px;
+        }
+        
+        .shape-3 {
+            background: #12c2e9;
+            width: 300px;
+            height: 300px;
+            top: 50%;
+            left: 30%;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: none;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .login-container.active {
+            display: block;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subscription-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .subscription-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .subscription-text {
+            text-align: center;
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .payment-widget-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        /* App Container Styles */
+        .app-container {
+            display: none;
+        }
+        
+        .app-container.active {
+            display: block;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+        
+        header {
+            background-color: rgba(108, 92, 231, 0.2);
+            color: white;
+            padding: 20px 0;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            margin: 0;
+            font-weight: 600;
+            background: linear-gradient(90deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            opacity: 0.9;
+            margin-top: 5px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Filters Section */
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        select, input {
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+        
+        button {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Results Section */
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .platform-results {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .platform-header h2 {
+            color: white;
+            margin: 0;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        th {
+            background-color: rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            color: var(--light);
+        }
+        
+        .arbitrage-opportunity {
+            background-color: rgba(0, 184, 148, 0.15);
+            border-left: 4px solid var(--success);
+        }
+        
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .badge-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .badge-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        /* Price Colors */
+        .price-up {
+            color: var(--success);
+        }
+        
+        .price-down {
+            color: var(--danger);
+        }
+        
+        /* Links */
+        a {
+            color: var(--secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        a:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+        
+        .modal-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #fff;
+            background: linear-gradient(90deg, #ff4d4d 0%, #f9cb28 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .modal-text {
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .modal-btn {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .support-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #a29bfe;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .support-link:hover {
+            color: #6c5ce7;
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .login-container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Login Page -->
+    <div class="login-container active" id="loginPage">
+        <h1 class="login-title">P2P Arbitrage Finder</h1>
+        <p class="subtitle">Sign in to access premium trading tools</p>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your email">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter your password">
+        </div>
+        
+        <button class="login-btn" id="loginBtn">Sign In</button>
+        
+        <div class="subscription-section">
+            <h3 class="subscription-title">Premium Subscription Required</h3>
+            <p class="subscription-text">To get full access to all features, please subscribe for one month</p>
+            
+            <div class="payment-widget-container">
+                <iframe src="https://nowpayments.io/embeds/payment-widget?iid=6104909379" width="410" height="696" frameborder="0" scrolling="no" style="overflow-y: hidden;">
+                    Can't load widget
+                </iframe>
+            </div>
+            
+            <p style="text-align: center; font-size: 0.9rem; opacity: 0.7;">
+                Already subscribed? Sign in above to access your account
+            </p>
+        </div>
+    </div>
+
+    <!-- Main App (hidden until login) -->
+    <div class="app-container" id="appContainer">
+        <div class="container">
+            <header>
+                <h1>P2P Crypto Arbitrage Finder</h1>
+                <p class="subtitle">Find the best buy and sell prices across multiple exchanges</p>
+            </header>
+
+            <div class="filters">
+                <select id="currency">
+                    <option value="USDT">USDT</option>
+                    <option value="BTC">BTC</option>
+                    <option value="ETH">ETH</option>
+                    <option value="BNB">BNB</option>
+                </select>
+
+                <select id="fiat">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="RUB">RUB</option>
+                    <option value="UAH">UAH</option>
+                    <option value="KZT">KZT</option>
+                </select>
+
+                <select id="payment-method">
+                    <option value="all">All payment methods</option>
+                    <option value="bank">Bank Transfer</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="wise">Wise</option>
+                    <option value="revolut">Revolut</option>
+                </select>
+
+                <input type="number" id="amount" placeholder="Amount" min="0" step="0.01">
+
+                <button id="search-btn">Find Best Rates</button>
+            </div>
+
+            <div class="results">
+                <div class="platform-results">
+                    <div class="platform-header">
+                        <h2>Best Buy Prices</h2>
+                        <span class="badge badge-success">Updated: Just now</span>
+                    </div>
+                    <table id="buy-results">
+                        <thead>
+                            <tr>
+                                <th>Platform</th>
+                                <th>Price</th>
+                                <th>Available</th>
+                                <th>Payment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="platform-results">
+                    <div class="platform-header">
+                        <h2>Best Sell Prices</h2>
+                        <span class="badge badge-success">Updated: Just now</span>
+                    </div>
+                    <table id="sell-results">
+                        <thead>
+                            <tr>
+                                <th>Platform</th>
+                                <th>Price</th>
+                                <th>Available</th>
+                                <th>Payment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="platform-results" style="margin-top: 20px;">
+                <div class="platform-header">
+                    <h2>Arbitrage Opportunities</h2>
+                    <span class="badge badge-danger">Potential Profit</span>
+                </div>
+                <table id="arbitrage-results">
+                    <thead>
+                        <tr>
+                            <th>Buy From</th>
+                            <th>Buy Price</th>
+                            <th>Sell To</th>
+                            <th>Sell Price</th>
+                            <th>Profit (%)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Filled by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Modal -->
+    <div class="modal" id="subscriptionModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Subscription Required</h2>
+            <p class="modal-text">You need an active subscription to access this feature. Please complete your payment to unlock all premium tools and features.</p>
+            <button class="modal-btn" id="goToPaymentBtn">Go to Payment</button>
+            <button class="modal-btn" style="background: linear-gradient(90deg, #2d3436 0%, #636e72 100%);" id="closeModalBtn">Close</button>
+            <a href="https://t.me/crypto_support_bot" target="_blank" class="support-link">Need help? Contact our Telegram support</a>
+        </div>
+    </div>
+
+    <script>
+        // Sample data - in real app this would come from API calls
+        const sampleData = {
+            buyOffers: [
+                {
+                    platform: "Binance",
+                    price: 0.99,
+                    available: 1250.50,
+                    payment: "Bank Transfer",
+                    link: "#"
+                },
+                {
+                    platform: "Bybit",
+                    price: 0.985,
+                    available: 870.20,
+                    payment: "Wise",
+                    link: "#"
+                },
+                {
+                    platform: "Huobi",
+                    price: 0.992,
+                    available: 540.75,
+                    payment: "Revolut",
+                    link: "#"
+                }
+            ],
+            sellOffers: [
+                {
+                    platform: "Binance",
+                    price: 1.02,
+                    available: 980.30,
+                    payment: "Bank Transfer",
+                    link: "#"
+                },
+                {
+                    platform: "Bybit",
+                    price: 1.015,
+                    available: 1200.00,
+                    payment: "PayPal",
+                    link: "#"
+                },
+                {
+                    platform: "OKX",
+                    price: 1.025,
+                    available: 750.50,
+                    payment: "Wise",
+                    link: "#"
+                }
+            ]
+        };
+
+        // Function to populate tables
+        function populateTables() {
+            const buyTable = document.querySelector('#buy-results tbody');
+            const sellTable = document.querySelector('#sell-results tbody');
+            const arbitrageTable = document.querySelector('#arbitrage-results tbody');
+
+            // Clear existing rows
+            buyTable.innerHTML = '';
+            sellTable.innerHTML = '';
+            arbitrageTable.innerHTML = '';
+
+            // Add buy offers
+            sampleData.buyOffers.forEach(offer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${offer.platform}</td>
+                    <td class="price-down">${offer.price}</td>
+                    <td>${offer.available.toFixed(2)}</td>
+                    <td>${offer.payment}</td>
+                    <td><a href="${offer.link}" target="_blank">Buy</a></td>
+                `;
+                buyTable.appendChild(row);
+            });
+
+            // Add sell offers
+            sampleData.sellOffers.forEach(offer => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${offer.platform}</td>
+                    <td class="price-up">${offer.price}</td>
+                    <td>${offer.available.toFixed(2)}</td>
+                    <td>${offer.payment}</td>
+                    <td><a href="${offer.link}" target="_blank">Sell</a></td>
+                `;
+                sellTable.appendChild(row);
+            });
+
+            // Calculate and add arbitrage opportunities
+            sampleData.buyOffers.forEach(buyOffer => {
+                sampleData.sellOffers.forEach(sellOffer => {
+                    if (buyOffer.platform !== sellOffer.platform) {
+                        const profitPercentage = ((sellOffer.price - buyOffer.price) / buyOffer.price * 100).toFixed(2);
+                        if (profitPercentage > 0) {
+                            const row = document.createElement('tr');
+                            row.className = 'arbitrage-opportunity';
+                            row.innerHTML = `
+                                <td>${buyOffer.platform}</td>
+                                <td>${buyOffer.price}</td>
+                                <td>${sellOffer.platform}</td>
+                                <td>${sellOffer.price}</td>
+                                <td>+${profitPercentage}%</td>
+                                <td>
+                                    <a href="${buyOffer.link}" target="_blank">Buy</a> | 
+                                    <a href="${sellOffer.link}" target="_blank">Sell</a>
+                                </td>
+                            `;
+                            arbitrageTable.appendChild(row);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Show subscription error modal
+        function showSubscriptionError() {
+            document.getElementById('subscriptionModal').style.display = 'flex';
+        }
+
+        // Handle action buttons (buy/sell/search)
+        function handleAction() {
+            showSubscriptionError();
+            return false;
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // For demo, we're showing login page first
+            // In real app, you'd check for existing session first
+            
+            // Login button handler
+            document.getElementById('loginBtn').addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                // In a real app, this would validate with a server
+                if (email && password) {
+                    // For demo purposes, we'll just show the app
+                    document.getElementById('loginPage').classList.remove('active');
+                    document.getElementById('appContainer').classList.add('active');
+                    populateTables();
+                } else {
+                    alert('Please enter both email and password');
+                }
+            });
+
+            // Search button handler
+            document.getElementById('search-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                handleAction();
+            });
+
+            // Handle all buy/sell links
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('a[href="#"]') || 
+                    (e.target.tagName === 'A' && e.target.getAttribute('href') === '#')) {
+                    e.preventDefault();
+                    handleAction();
+                }
+            });
+
+            // Modal button handlers
+            document.getElementById('goToPaymentBtn').addEventListener('click', function() {
+                document.getElementById('subscriptionModal').style.display = 'none';
+                // Show login page with payment widget
+                document.getElementById('appContainer').classList.remove('active');
+                document.getElementById('loginPage').classList.add('active');
+                // Scroll to payment widget
+                document.querySelector('.subscription-section').scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+
+            document.getElementById('closeModalBtn').addEventListener('click', function() {
+                document.getElementById('subscriptionModal').style.display = 'none';
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('subscriptionModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    document.getElementById('subscriptionModal').style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
